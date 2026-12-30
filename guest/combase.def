@@ -1,0 +1,14 @@
+LIBRARY combase.dll
+EXPORTS
+RoInitialize
+RoUninitialize
+RoGetActivatableClassRegistration
+WindowsCreateString
+WindowsDeleteString
+WindowsDuplicateString
+WindowsGetStringRawBuffer
+WindowsIsStringEmpty
+WindowsCreateStringReference
+CoTaskMemAlloc
+CoTaskMemFree
+RoGetActivationFactory

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Vindu</string>
+    <string name="add">Добавить приложение Windows</string>
+    <string name="check">Проверка телефона</string>
+    <string name="system">Системные файлы Windows</string>
+    <string name="none">Приложений Windows пока нет.\n\nДобавьте .appx или .appxbundle для Windows 10 Mobile: Vindu сделает из него приложение Android со своим именем и иконкой.</string>
+    <string name="making">Собираю приложение: %1$d%%</string>
+    <string name="copying">Читаю пакет…</string>
+    <string name="installing">Android спросит, устанавливать ли «%1$s».</string>
+    <string name="installed">«%1$s» установлено.</string>
+    <string name="not_installed">Не установлено: %1$s</string>
+    <string name="failed">Не получилось: %1$s</string>
+    <string name="allow_install">Android разрешает Vindu ставить приложения только с вашего согласия. Включите его для Vindu на следующем экране и добавьте приложение ещё раз.</string>
+    <string name="system_missing">Системных файлов Windows на телефоне пока нет. Выберите vindu-system.zip, сделанный на ПК из ваших пакетов Windows 10 Mobile (tools/make-root.py --zip).</string>
+    <string name="system_ready">Системные файлы Windows на месте: %1$d МБ. Выбрать другой vindu-system.zip вместо них?</string>
+    <string name="system_bad">Это не vindu-system.zip для этой версии Vindu: в нём нет system.img.</string>
+    <string name="system_done">Системные файлы Windows готовы.</string>
+    <string name="system_unpacking">Распаковываю системные файлы Windows. Это делается один раз.</string>
+    <string name="share">Отправить отчёт</string>
+    <string name="find">Найти на телефоне</string>
+    <string name="find_ask">Vindu может сам найти файлы .appx, .appxbundle и .xap на телефоне. Для этого Android должен разрешить ему доступ ко всем файлам: включите его для Vindu на следующем экране.\n\nИли выберите файл сами.</string>
+    <string name="finding">Ищу приложения Windows на телефоне…</string>
+    <string name="found_none">Файлов .appx, .appxbundle и .xap на телефоне не нашлось. Файлы внутри других приложений, например мессенджера, не видны: сначала сохраните их в «Загрузки» или отправьте в Vindu через «Поделиться».</string>
+    <string name="found_part">Файлов очень много, просмотрены не все папки.</string>
+    <string name="choose_other">Другой файл</string>
+    <string name="bad_xap">Это приложение для Windows Phone 7 или 8 (.xap). Такие Vindu пока не умеет превращать в приложения Android.</string>
+    <string name="bad_encrypted">Пакет зашифрован Магазином. Открыть можно только расшифрованный.</string>
+    <string name="bad_library">Это библиотека для других приложений, а не само приложение.</string>
+    <string name="bad_processor">Этот пакет не для телефонов с Windows 10 Mobile: в нём нет кода для ARM.</string>
+    <string name="bad_damaged">Пакет повреждён или скачан не до конца.</string>
+    <string name="bad_other">Это не пакет приложения Windows.</string>
+    <string name="choose">Выбрать файл</string>
+    <string name="cancel">Отмена</string>
+    <string name="ok">ОК</string>
+    <string name="open">Открыть</string>
+    <string name="remove">Удалить</string>
+    <string name="no32">Процессор этого телефона не выполняет 32-битный код ARM. Для таких телефонов нужен транслятор Vindu, он ещё не сделан.</string>
+    <string name="no_system">Системных файлов Windows на этом телефоне ещё нет. Откройте Vindu и выберите их там.</string>
+    <string name="stopped">Приложение остановилось.</string>
+</resources>

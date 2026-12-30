@@ -1,0 +1,248 @@
+LIBRARY vindurt.dll
+EXPORTS
+RoActivateInstance = combase.RoActivateInstance
+RoCaptureErrorContext = combase.RoCaptureErrorContext
+RoClearError = combase.RoClearError
+RoFailFastWithErrorContext = combase.RoFailFastWithErrorContext
+RoFailFastWithErrorContextInternal = combase.RoFailFastWithErrorContextInternal
+RoFailFastWithErrorContextInternal2 = combase.RoFailFastWithErrorContextInternal2
+RoFreeParameterizedTypeExtra = combase.RoFreeParameterizedTypeExtra
+RoGetActivatableClassRegistration = combase.RoGetActivatableClassRegistration
+RoGetActivationFactory = combase.RoGetActivationFactory
+RoGetAgileReference = combase.RoGetAgileReference
+RoGetApartmentIdentifier = combase.RoGetApartmentIdentifier
+RoGetErrorReportingFlags = combase.RoGetErrorReportingFlags
+RoGetMatchingRestrictedErrorInfo = combase.RoGetMatchingRestrictedErrorInfo
+RoGetParameterizedTypeInstanceIID = combase.RoGetParameterizedTypeInstanceIID
+RoGetServerActivatableClasses
+RoInitialize = combase.RoInitialize
+RoInspectCapturedStackBackTrace = combase.RoInspectCapturedStackBackTrace
+RoInspectThreadErrorInfo = combase.RoInspectThreadErrorInfo
+RoOriginateError = combase.RoOriginateError
+RoOriginateErrorW = combase.RoOriginateErrorW
+RoOriginateLanguageException = combase.RoOriginateLanguageException
+RoParameterizedTypeExtraGetTypeSignature = combase.RoParameterizedTypeExtraGetTypeSignature
+RoRegisterActivationFactories
+RoRegisterForApartmentShutdown = combase.RoRegisterForApartmentShutdown
+RoReportCapabilityCheckFailure = combase.RoReportCapabilityCheckFailure
+RoReportFailedDelegate = combase.RoReportFailedDelegate
+RoReportUnhandledError = combase.RoReportUnhandledError
+RoResolveRestrictedErrorInfoReference = combase.RoResolveRestrictedErrorInfoReference
+RoRevokeActivationFactories
+RoSetErrorReportingFlags = combase.RoSetErrorReportingFlags
+RoTransformError = combase.RoTransformError
+RoTransformErrorW = combase.RoTransformErrorW
+RoUninitialize = combase.RoUninitialize
+RoUnregisterForApartmentShutdown = combase.RoUnregisterForApartmentShutdown
+AuditComputeEffectivePolicyBySid = sechost.AuditComputeEffectivePolicyBySid
+AuditEnumerateCategories = sechost.AuditEnumerateCategories
+AuditEnumeratePerUserPolicy = sechost.AuditEnumeratePerUserPolicy
+AuditEnumerateSubCategories = sechost.AuditEnumerateSubCategories
+AuditFree = sechost.AuditFree
+AuditLookupCategoryNameW = sechost.AuditLookupCategoryNameW
+AuditLookupSubCategoryNameW = sechost.AuditLookupSubCategoryNameW
+AuditQueryGlobalSaclW = sechost.AuditQueryGlobalSaclW
+AuditQueryPerUserPolicy = sechost.AuditQueryPerUserPolicy
+AuditQuerySecurity = sechost.AuditQuerySecurity
+AuditQuerySystemPolicy = sechost.AuditQuerySystemPolicy
+AuditSetGlobalSaclW = sechost.AuditSetGlobalSaclW
+AuditSetPerUserPolicy = sechost.AuditSetPerUserPolicy
+AuditSetSecurity = sechost.AuditSetSecurity
+AuditSetSystemPolicy = sechost.AuditSetSystemPolicy
+BuildSecurityDescriptorForSharingAccess = sechost.BuildSecurityDescriptorForSharingAccess
+BuildSecurityDescriptorForSharingAccessEx = sechost.BuildSecurityDescriptorForSharingAccessEx
+CapabilityCheck = sechost.CapabilityCheck
+ChangeServiceConfig2A = sechost.ChangeServiceConfig2A
+ChangeServiceConfig2W = sechost.ChangeServiceConfig2W
+ChangeServiceConfigA = sechost.ChangeServiceConfigA
+ChangeServiceConfigW = sechost.ChangeServiceConfigW
+CloseServiceHandle
+CloseTrace = sechost.CloseTrace
+ControlService = sechost.ControlService
+ControlServiceExA = sechost.ControlServiceExA
+ControlServiceExW = sechost.ControlServiceExW
+ControlTraceA = sechost.ControlTraceA
+ControlTraceW = sechost.ControlTraceW
+ConvertSecurityDescriptorToStringSecurityDescriptorW = sechost.ConvertSecurityDescriptorToStringSecurityDescriptorW
+ConvertSidToStringSidW = sechost.ConvertSidToStringSidW
+ConvertStringSecurityDescriptorToSecurityDescriptorW = sechost.ConvertStringSecurityDescriptorToSecurityDescriptorW
+ConvertStringSidToSidW = sechost.ConvertStringSidToSidW
+CreateServiceA = sechost.CreateServiceA
+CreateServiceW = sechost.CreateServiceW
+CredBackupCredentials = sechost.CredBackupCredentials
+CredDeleteA = sechost.CredDeleteA
+CredDeleteW = sechost.CredDeleteW
+CredEncryptAndMarshalBinaryBlob = sechost.CredEncryptAndMarshalBinaryBlob
+CredEnumerateA = sechost.CredEnumerateA
+CredEnumerateW = sechost.CredEnumerateW
+CredFindBestCredentialA = sechost.CredFindBestCredentialA
+CredFindBestCredentialW = sechost.CredFindBestCredentialW
+CredFree = sechost.CredFree
+CredGetSessionTypes = sechost.CredGetSessionTypes
+CredGetTargetInfoA = sechost.CredGetTargetInfoA
+CredGetTargetInfoW = sechost.CredGetTargetInfoW
+CredIsMarshaledCredentialW = sechost.CredIsMarshaledCredentialW
+CredIsProtectedA = sechost.CredIsProtectedA
+CredIsProtectedW = sechost.CredIsProtectedW
+CredMarshalCredentialA = sechost.CredMarshalCredentialA
+CredMarshalCredentialW = sechost.CredMarshalCredentialW
+CredParseUserNameWithType = sechost.CredParseUserNameWithType
+CredProfileLoaded = sechost.CredProfileLoaded
+CredProfileLoadedEx = sechost.CredProfileLoadedEx
+CredProfileUnloaded = sechost.CredProfileUnloaded
+CredProtectA = sechost.CredProtectA
+CredProtectW = sechost.CredProtectW
+CredReadA = sechost.CredReadA
+CredReadByTokenHandle = sechost.CredReadByTokenHandle
+CredReadDomainCredentialsA = sechost.CredReadDomainCredentialsA
+CredReadDomainCredentialsW = sechost.CredReadDomainCredentialsW
+CredReadW = sechost.CredReadW
+CredRestoreCredentials = sechost.CredRestoreCredentials
+CredUnmarshalCredentialA = sechost.CredUnmarshalCredentialA
+CredUnmarshalCredentialW = sechost.CredUnmarshalCredentialW
+CredUnprotectA = sechost.CredUnprotectA
+CredUnprotectW = sechost.CredUnprotectW
+CredWriteA = sechost.CredWriteA
+CredWriteDomainCredentialsA = sechost.CredWriteDomainCredentialsA
+CredWriteDomainCredentialsW = sechost.CredWriteDomainCredentialsW
+CredWriteW = sechost.CredWriteW
+CredpConvertCredential = sechost.CredpConvertCredential
+CredpConvertOneCredentialSize = sechost.CredpConvertOneCredentialSize
+CredpConvertTargetInfo = sechost.CredpConvertTargetInfo
+CredpDecodeCredential = sechost.CredpDecodeCredential
+CredpEncodeCredential = sechost.CredpEncodeCredential
+CredpEncodeSecret = sechost.CredpEncodeSecret
+DeleteService = sechost.DeleteService
+EnableTraceEx2 = sechost.EnableTraceEx2
+EnumDependentServicesW = sechost.EnumDependentServicesW
+EnumServicesStatusExW = sechost.EnumServicesStatusExW
+EnumerateIdentityProviders = sechost.EnumerateIdentityProviders
+EnumerateTraceGuidsEx = sechost.EnumerateTraceGuidsEx
+EtwQueryRealtimeConsumer = sechost.EtwQueryRealtimeConsumer
+EventAccessControl = sechost.EventAccessControl
+EventAccessQuery = sechost.EventAccessQuery
+EventAccessRemove = sechost.EventAccessRemove
+FreeTransientObjectSecurityDescriptor = sechost.FreeTransientObjectSecurityDescriptor
+GetDefaultIdentityProvider = sechost.GetDefaultIdentityProvider
+GetIdentityProviderInfoByGUID = sechost.GetIdentityProviderInfoByGUID
+GetIdentityProviderInfoByName = sechost.GetIdentityProviderInfoByName
+GetServiceDisplayNameW = sechost.GetServiceDisplayNameW
+GetServiceKeyNameW = sechost.GetServiceKeyNameW
+I_QueryTagInformation = sechost.I_QueryTagInformation
+I_RegisterSvchostNotificationCallback = sechost.I_RegisterSvchostNotificationCallback
+I_ScBroadcastServiceControlMessage = sechost.I_ScBroadcastServiceControlMessage
+I_ScIsSecurityProcess = sechost.I_ScIsSecurityProcess
+I_ScPnPGetServiceName = sechost.I_ScPnPGetServiceName
+I_ScQueryServiceConfig = sechost.I_ScQueryServiceConfig
+I_ScRegisterDeviceNotification = sechost.I_ScRegisterDeviceNotification
+I_ScRegisterPreshutdownRestart = sechost.I_ScRegisterPreshutdownRestart
+I_ScReparseServiceDatabase = sechost.I_ScReparseServiceDatabase
+I_ScRpcBindA = sechost.I_ScRpcBindA
+I_ScRpcBindW = sechost.I_ScRpcBindW
+I_ScSendPnPMessage = sechost.I_ScSendPnPMessage
+I_ScSendTSMessage = sechost.I_ScSendTSMessage
+I_ScSetServiceBitsA = sechost.I_ScSetServiceBitsA
+I_ScSetServiceBitsW = sechost.I_ScSetServiceBitsW
+I_ScUnregisterDeviceNotification = sechost.I_ScUnregisterDeviceNotification
+I_ScValidatePnPService = sechost.I_ScValidatePnPService
+LocalGetConditionForString = sechost.LocalGetConditionForString
+LocalGetReferencedTokenTypesForCondition = sechost.LocalGetReferencedTokenTypesForCondition
+LocalGetStringForCondition = sechost.LocalGetStringForCondition
+LookupAccountNameLocalA = sechost.LookupAccountNameLocalA
+LookupAccountNameLocalW
+LookupAccountSidLocalA = sechost.LookupAccountSidLocalA
+LookupAccountSidLocalW
+LsaAddAccountRights = sechost.LsaAddAccountRights
+LsaClose = sechost.LsaClose
+LsaCreateSecret = sechost.LsaCreateSecret
+LsaDelete = sechost.LsaDelete
+LsaEnumerateAccountRights = sechost.LsaEnumerateAccountRights
+LsaEnumerateAccountsWithUserRight = sechost.LsaEnumerateAccountsWithUserRight
+LsaFreeMemory = sechost.LsaFreeMemory
+LsaICLookupNames = sechost.LsaICLookupNames
+LsaICLookupNamesWithCreds = sechost.LsaICLookupNamesWithCreds
+LsaICLookupSids = sechost.LsaICLookupSids
+LsaICLookupSidsWithCreds = sechost.LsaICLookupSidsWithCreds
+LsaLookupClose
+LsaLookupFreeMemory
+LsaLookupGetDomainInfo
+LsaLookupManageSidNameMapping = sechost.LsaLookupManageSidNameMapping
+LsaLookupNames2 = sechost.LsaLookupNames2
+LsaLookupOpenLocalPolicy
+LsaLookupSids = sechost.LsaLookupSids
+LsaLookupSids2 = sechost.LsaLookupSids2
+LsaLookupTranslateNames = sechost.LsaLookupTranslateNames
+LsaLookupTranslateSids = sechost.LsaLookupTranslateSids
+LsaLookupUserAccountType = sechost.LsaLookupUserAccountType
+LsaOpenPolicy = sechost.LsaOpenPolicy
+LsaOpenSecret = sechost.LsaOpenSecret
+LsaQueryInformationPolicy = sechost.LsaQueryInformationPolicy
+LsaQuerySecret = sechost.LsaQuerySecret
+LsaRemoveAccountRights = sechost.LsaRemoveAccountRights
+LsaRetrievePrivateData = sechost.LsaRetrievePrivateData
+LsaSetInformationPolicy = sechost.LsaSetInformationPolicy
+LsaSetSecret = sechost.LsaSetSecret
+LsaStorePrivateData = sechost.LsaStorePrivateData
+NotifyServiceStatusChange = sechost.NotifyServiceStatusChange
+NotifyServiceStatusChangeA = sechost.NotifyServiceStatusChangeA
+NotifyServiceStatusChangeW = sechost.NotifyServiceStatusChangeW
+OpenSCManagerA = sechost.OpenSCManagerA
+OpenSCManagerW
+OpenServiceA = sechost.OpenServiceA
+OpenServiceW
+OpenTraceW = sechost.OpenTraceW
+ProcessTrace = sechost.ProcessTrace
+QueryAllTracesA = sechost.QueryAllTracesA
+QueryAllTracesW = sechost.QueryAllTracesW
+QueryLocalUserServiceName = sechost.QueryLocalUserServiceName
+QueryServiceConfig2A = sechost.QueryServiceConfig2A
+QueryServiceConfig2W = sechost.QueryServiceConfig2W
+QueryServiceConfigA = sechost.QueryServiceConfigA
+QueryServiceConfigW = sechost.QueryServiceConfigW
+QueryServiceDynamicInformation = sechost.QueryServiceDynamicInformation
+QueryServiceObjectSecurity = sechost.QueryServiceObjectSecurity
+QueryServiceStatus
+QueryServiceStatusEx
+QueryTransientObjectSecurityDescriptor = sechost.QueryTransientObjectSecurityDescriptor
+QueryUserServiceName = sechost.QueryUserServiceName
+QueryUserServiceNameForContext = sechost.QueryUserServiceNameForContext
+RegisterServiceCtrlHandlerA = sechost.RegisterServiceCtrlHandlerA
+RegisterServiceCtrlHandlerExA = sechost.RegisterServiceCtrlHandlerExA
+RegisterServiceCtrlHandlerExW
+RegisterServiceCtrlHandlerW = sechost.RegisterServiceCtrlHandlerW
+RegisterTraceGuidsA = sechost.RegisterTraceGuidsA
+ReleaseIdentityProviderEnumContext = sechost.ReleaseIdentityProviderEnumContext
+RemoveTraceCallback = sechost.RemoveTraceCallback
+RpcClientCapabilityCheck = sechost.RpcClientCapabilityCheck
+SetServiceObjectSecurity = sechost.SetServiceObjectSecurity
+SetServiceStatus
+SetTraceCallback = sechost.SetTraceCallback
+StartServiceA = sechost.StartServiceA
+StartServiceCtrlDispatcherA = sechost.StartServiceCtrlDispatcherA
+StartServiceCtrlDispatcherW = sechost.StartServiceCtrlDispatcherW
+StartServiceW
+StartTraceA = sechost.StartTraceA
+StartTraceW = sechost.StartTraceW
+StopTraceW = sechost.StopTraceW
+SubscribeServiceChangeNotifications
+TraceQueryInformation = sechost.TraceQueryInformation
+TraceSetInformation = sechost.TraceSetInformation
+UnsubscribeServiceChangeNotifications
+WaitServiceState
+CallNtPowerInformation
+DllCanUnloadNow PRIVATE
+DllGetActivationFactory PRIVATE
+GetPwrCapabilities
+PowerDeterminePlatformRole
+PowerDeterminePlatformRoleEx
+PowerGetActiveScheme
+PowerReadDCValue
+PowerRegisterSuspendResumeNotification
+PowerSettingRegisterNotification
+PowerSettingUnregisterNotification
+PowerUnregisterSuspendResumeNotification
+PowerWriteACValueIndex
+PowerWriteDCValueIndex
+VinduBack
+VinduKeyboard
+VinduStart

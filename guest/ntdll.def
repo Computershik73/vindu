@@ -1,0 +1,18 @@
+LIBRARY ntdll.dll
+EXPORTS
+__C_specific_handler
+memcpy
+memset
+memmove
+memcmp
+_vsnprintf
+_vsnwprintf
+strcmp
+strlen
+wcslen
+wcscmp
+_wcsicmp
+NtCreateSection
+RtlNtStatusToDosError
+NtCreateIoCompletion
+NtRemoveIoCompletionEx

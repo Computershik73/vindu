@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.vindu">
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+    <!-- to look for .appx, .appxbundle and .xap on the phone; asked for only when the user wants that -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
+    <queries>
+        <intent><action android:name="app.vindu.APP" /></intent>
+    </queries>
+    <application android:label="@string/app_name" android:icon="@drawable/icon" android:allowBackup="false"
+        android:theme="@android:style/Theme.Material" android:extractNativeLibs="true" android:requestLegacyExternalStorage="true">
+        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode|density">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:mimeType="application/appx" />
+                <data android:mimeType="application/appxbundle" />
+                <data android:mimeType="application/vnd.ms-appx" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:mimeType="application/zip" />
+                <data android:mimeType="application/x-zip-compressed" />
+                <data android:mimeType="application/x-silverlight-app" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/appx" />
+                <data android:mimeType="application/appxbundle" />
+                <data android:mimeType="application/vnd.ms-appx" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:mimeType="application/zip" />
+                <data android:mimeType="application/x-zip-compressed" />
+                <data android:mimeType="application/x-silverlight-app" />
+            </intent-filter>
+        </activity>
+        <provider android:name=".SystemProvider" android:authorities="app.vindu.system" android:exported="true" />
+        <activity android:name=".CheckActivity" android:exported="false" android:label="@string/check"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode|density" />
+    </application>
+</manifest>

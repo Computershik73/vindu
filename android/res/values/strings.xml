@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Vindu</string>
+    <string name="add">Add a Windows app</string>
+    <string name="check">Check this phone</string>
+    <string name="system">Windows system files</string>
+    <string name="none">No Windows apps yet.\n\nAdd an .appx or .appxbundle for Windows 10 Mobile: Vindu makes an Android app of it, with its own name and icon.</string>
+    <string name="making">Making the app: %1$d%%</string>
+    <string name="copying">Reading the package…</string>
+    <string name="installing">Android will ask whether to install “%1$s”.</string>
+    <string name="installed">“%1$s” is installed.</string>
+    <string name="not_installed">Not installed: %1$s</string>
+    <string name="failed">This did not work: %1$s</string>
+    <string name="allow_install">Android lets Vindu install apps only if you allow it. Turn it on for Vindu on the next screen, then add the app again.</string>
+    <string name="system_missing">The Windows system files are not on this phone yet. Choose the vindu-system.zip made on a PC from your own Windows 10 Mobile packages (tools/make-root.py --zip).</string>
+    <string name="system_ready">The Windows system files are here: %1$d MB. Choose another vindu-system.zip to replace them?</string>
+    <string name="system_bad">This is not a vindu-system.zip of this version of Vindu: there is no system.img in it.</string>
+    <string name="system_done">The Windows system files are ready.</string>
+    <string name="system_unpacking">Unpacking the Windows system files. This is done once.</string>
+    <string name="share">Share the report</string>
+    <string name="find">Find on this phone</string>
+    <string name="find_ask">Vindu can find .appx, .appxbundle and .xap files on this phone by itself. For that Android has to let it read all files: turn this on for Vindu on the next screen.\n\nOr choose a file yourself.</string>
+    <string name="finding">Looking for Windows apps on this phone…</string>
+    <string name="found_none">There are no .appx, .appxbundle or .xap files on this phone. Files inside other apps, such as a messenger, cannot be seen: save them to Download first, or share them to Vindu.</string>
+    <string name="found_part">There are very many files here: not every folder was looked into.</string>
+    <string name="choose_other">Another file</string>
+    <string name="bad_xap">This is an app for Windows Phone 7 or 8 (.xap). Vindu cannot make an app of these yet.</string>
+    <string name="bad_encrypted">This package is encrypted by the Store. Only a decrypted one can be opened.</string>
+    <string name="bad_library">This package is a library for other apps, not an app.</string>
+    <string name="bad_processor">This package is not for Windows 10 Mobile phones: it has no code for ARM.</string>
+    <string name="bad_damaged">The package is damaged or was not downloaded to the end.</string>
+    <string name="bad_other">This is not a Windows app package.</string>
+    <string name="choose">Choose a file</string>
+    <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
+    <string name="open">Open</string>
+    <string name="remove">Remove</string>
+    <string name="no32">This phone’s processor does not run 32-bit ARM code. Such phones will need Vindu’s translator, which is not made yet.</string>
+    <string name="no_system">The Windows system files are not on this phone yet. Open Vindu and choose them there.</string>
+    <string name="stopped">The app has stopped.</string>
+</resources>
