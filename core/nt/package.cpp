@@ -168,6 +168,13 @@ gva packageGraph(const wstr& full, const wstr& path) {
         registrySetString(k.c_str(), "PackageRootFolder", narrow(path).c_str());
         registrySetString(k.c_str(), "DisplayName", name.c_str());
         registrySet(k.c_str(), "PackageSid", 3, g_containerSid, 40);
+        for (const Package& p : all)  // where the libraries are: their resources are looked for by this
+            if (p.framework) {
+                std::string of = hive + root + "Packages\\" + narrow(p.full);
+                registrySetString(of.c_str(), "PackageID", narrow(p.full).c_str());
+                registrySetString(of.c_str(), "PackageRootFolder", narrow(p.path).c_str());
+                registrySetDword(of.c_str(), "Flags", 0);
+            }
         u64 tested = 0x000A00003AD70000ull, when = 0x01D50000'00000000ull;
         registrySet(k.c_str(), "OSMaxVersionTested", 11, &tested, 8);
         registrySetDword(k.c_str(), "Flags", 0);

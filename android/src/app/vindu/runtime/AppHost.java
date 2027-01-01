@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.Application;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.AssetFileDescriptor;
 import android.net.ConnectivityManager;
 import android.net.LinkProperties;
 import android.net.Network;
@@ -13,7 +14,6 @@ import android.net.NetworkRequest;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.ParcelFileDescriptor;
 import android.text.InputType;
 import android.view.Gravity;
 import android.view.KeyEvent;
@@ -190,9 +190,9 @@ public final class AppHost implements SurfaceHolder.Callback, Application.Activi
         try (InputStream in = a.getAssets().open("vindu.properties")) {
             p.load(new InputStreamReader(in, "UTF-8"));
         }
-        ParcelFileDescriptor image;
+        AssetFileDescriptor image;
         try {
-            image = a.getContentResolver().openFileDescriptor(Uri.parse("content://app.vindu.system/image"), "r");
+            image = a.getContentResolver().openAssetFileDescriptor(Uri.parse("content://app.vindu.system/image"), "r");
         } catch (IOException | RuntimeException e) {
             image = null;
         }
@@ -201,9 +201,10 @@ public final class AppHost implements SurfaceHolder.Callback, Application.Activi
         String full = p.getProperty("fullName"), home = "Programs/WindowsApps/" + full, apk = a.getApplicationInfo().sourceDir;
         File root = new File(a.getFilesDir(), "c");
         root.mkdirs();
+        int fd = image.getParcelFileDescriptor().getFd();
         List<String> c = new ArrayList<>();
         c.add(vindu.getApplicationInfo().nativeLibraryDir + "/libvindurun.so");
-        add(c, "--host", "3", "--screen", w + "x" + h + "@" + dpi, "--root", root.getPath(), "--zip", "fd:" + image.getFd(), "", "",
+        add(c, "--host", "3", "--screen", w + "x" + h + "@" + dpi, "--root", root.getPath(), "--packed", packed(a).getPath(), "--zip", "fd:" + fd + "@" + image.getStartOffset() + "," + image.getLength(), "", "",
                 "--zip", apk, "assets/app/", home);
         add(c, "--zone", zone());
         File log = log(a);
@@ -251,7 +252,7 @@ public final class AppHost implements SurfaceHolder.Callback, Application.Activi
                 }.start();
             }
         };
-        final long started = Show.start(c.toArray(new String[0]), a.getFilesDir().getPath(), log.getPath(), new int[] {image.getFd()});
+        final long started = Show.start(c.toArray(new String[0]), a.getFilesDir().getPath(), log.getPath(), new int[] {fd});
         image.close();
         if (started == 0) throw new Plain(vindu.getString(R.string.stopped));
         a.runOnUiThread(new Runnable() {
@@ -313,6 +314,21 @@ public final class AppHost implements SurfaceHolder.Callback, Application.Activi
             return false;
         }
         return s.indexOf("backgroundMediaPlayback") >= 0 || java.util.regex.Pattern.compile("Task\\s+Type=\"audio\"").matcher(s).find();
+    }
+    /**
+     * Where the program keeps what it has unpacked out of Vindu's APK and the app's own; empty again after an update of either. Android may
+     * empty it too, when it is short of room.
+     */
+    private File packed(Context a) throws IOException {
+        File dir = new File(a.getCacheDir(), "packed"), of = new File(dir, "of");
+        String now = new File(vindu.getApplicationInfo().sourceDir).lastModified() + " " + new File(a.getApplicationInfo().sourceDir).lastModified(), had = "";
+        if (of.exists()) try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader(of))) { had = String.valueOf(r.readLine()); }
+        if (now.equals(had)) return dir;
+        File[] old = dir.listFiles();
+        if (old != null) for (File f : old) f.delete();
+        dir.mkdirs();
+        try (java.io.FileWriter w = new java.io.FileWriter(of)) { w.write(now + "\n"); }
+        return dir;
     }
     /** The phone's time zone by Windows' name for it, and how many minutes it is east of Greenwich now. */
     private static String zone() {

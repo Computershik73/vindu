@@ -250,6 +250,7 @@ public final class AppxPackage implements Closeable {
         return real == null ? null : read(zip, files.get(real));
     }
     InputStream stream(Zip.Entry e) throws IOException { return zip.open(e); }
+    InputStream raw(Zip.Entry e) throws IOException { return zip.raw(e); }
 
     /** The thirteen letters Windows makes of a publisher: base 32 of the first 64 bits of its SHA-256. */
     public String publisherId() {

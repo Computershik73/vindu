@@ -17,7 +17,20 @@ final class Files {
 
     static File system(Context c) { return new File(c.getFilesDir(), "system.img"); }
     static File signingKey(Context c) { return new File(c.getFilesDir(), "signing.key"); }
-    static boolean systemReady(Context c) { return system(c).exists(); }
+    static boolean systemReady(Context c) { return system(c).exists() || packed(c); }
+    /** Whether the system files are used as they are in Vindu's own APK, packed: where there is no room for them unpacked too. */
+    static boolean packed(Context c) { return !system(c).exists() && c.getSharedPreferences("system", 0).contains("packed"); }
+    /** An image, its making, and what Android wants to be left over before it installs anything (500 MB). */
+    private static final long ROOM = 1400L << 20;
+
+    /** Where the system files are, to be read only. */
+    static android.content.res.AssetFileDescriptor lend(Context c) throws IOException {
+        if (packed(c)) return c.getAssets().openFd(BUNDLED);
+        return new android.content.res.AssetFileDescriptor(android.os.ParcelFileDescriptor.open(system(c), android.os.ParcelFileDescriptor.MODE_READ_ONLY), 0, system(c).length());
+    }
+    static long systemSize(Context c) {
+        try (android.content.res.AssetFileDescriptor d = lend(c)) { return d.getLength(); } catch (IOException e) { return 0; }
+    }
 
     static void delete(File f) {
         File[] l = f.listFiles();
@@ -52,9 +65,14 @@ final class Files {
         }
         android.content.SharedPreferences p = c.getSharedPreferences("system", 0);
         String had = p.getString("bundled", "");
-        if (systemReady(c) && (had.equals(mark) || had.isEmpty())) return true;
+        if (system(c).exists() && (had.equals(mark) || had.isEmpty())) return true;
+        if (c.getFilesDir().getUsableSpace() + system(c).length() < ROOM) {
+            system(c).delete();
+            p.edit().putString("packed", mark).remove("bundled").commit();
+            return true;
+        }
         if (!unpack(c, c.getAssets().open(BUNDLED))) return false;
-        p.edit().putString("bundled", mark).commit();
+        p.edit().putString("bundled", mark).remove("packed").commit();
         return true;
     }
 
@@ -70,10 +88,12 @@ final class Files {
         File fresh = new File(c.getFilesDir(), "system.new");
         try (ZipInputStream z = new ZipInputStream(new java.io.BufferedInputStream(raw, 1 << 16))) {
             ZipEntry e = z.getNextEntry();
-            if (e == null || !e.getName().equals("system.img")) return false;
-            try (FileOutputStream out = new FileOutputStream(fresh)) {
-                copy(z, out);
-                out.getFD().sync();
+            if (e == null || !(e.getName().equals("system.img") || e.getName().startsWith("Windows/"))) return false;
+            try (FileOutputStream file = new FileOutputStream(fresh); java.io.BufferedOutputStream out = new java.io.BufferedOutputStream(file, 1 << 18)) {
+                if (e.getName().equals("system.img")) copy(z, out);  // as Vindu 0.0.10 and earlier had it
+                else Image.write(z, e, out);
+                out.flush();
+                file.getFD().sync();
             }
             if (z.getNextEntry() != null) throw new IOException("more than an image");  // (that also checks the image's sum)
         } catch (IOException x) {

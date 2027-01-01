@@ -194,6 +194,11 @@ static void onSignal(int sig, siginfo_t* si, void* p) {
     case SIGFPE: r.code = 0xC0000094; break;
     default: {
         u16 op = r.address >= 0x10000 && vmIsGuest(r.address) ? *G<u16>(r.address) : 0;
+        if (op == 0xF7F0 && (G<u16>(r.address)[1] & 0xFFF0) == 0xA7E0) {  // a read of the TEB that patchTeb could not redirect
+            reinterpret_cast<u32*>(&m.arm_r0)[G<u16>(r.address)[1] & 15] = static_cast<u32*>(__builtin_thread_pointer())[TEB_SLOT];
+            m.arm_pc += 4;
+            return;
+        }
         if (op == 0xDEFD) {  // the debugger's service: 1 prints r1 bytes at r0. The breakpoint behind it is for a debugger
             if (g_snaps && m.arm_ip == 1) logf("dbg: %.*s", static_cast<int>(m.arm_r1), G<char>(m.arm_r0));
             m.arm_r0 = 0;

@@ -24,5 +24,5 @@ for f in core/nt/*.cpp core/nt/cpu_arm.S; do
 done
 for p in "${pids[@]:-}"; do [ -z "$p" ] || wait "$p"; done
 # Linked high, so that the first 2 GB stay the guest's
-$CXX -static -static-libstdc++ -Wl,-Ttext-segment=0xA0000000 "$OUT"/*.o -o build/bin/vindu-run
+$CXX -static -static-libstdc++ -Wl,-Ttext-segment=0xA0000000 "$OUT"/*.o -lz -o build/bin/vindu-run
 ls -la build/bin/vindu-run

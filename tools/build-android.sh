@@ -5,7 +5,7 @@
 #   ANDROID_SDK (build-tools 29.0.3, platforms/android-30), ANDROID_NDK (r21e), JAVA_HOME (JDK 8)
 set -euo pipefail
 cd "$(dirname "$0")/.."
-VERSION=${VERSION:-0.0.10} CODE=${CODE:-10}
+VERSION=${VERSION:-0.0.11} CODE=${CODE:-11}
 NAME=Vindu-$VERSION${SYSTEM:+-personal}
 SDK=${ANDROID_SDK:-/c/Users/User/Documents}
 NDK=${ANDROID_NDK:-/c/Users/User/Documents/android-ndk-r21e}

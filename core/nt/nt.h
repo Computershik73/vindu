@@ -340,6 +340,7 @@ std::string archiveHost(const Node* n);
 void archiveList(const Node* n, std::vector<std::string>* names);
 int hostOpen(const std::string& host, int flags, u64* base, u64* size);
 bool hostStat(const std::string& host, struct stat* st);
+extern std::string g_packed;
 std::string hostFile(const std::string& path);
 std::vector<std::string> hostList(const std::string& folder);
 extern std::vector<wstr> g_packageDirs;     // package.cpp

@@ -36,7 +36,8 @@ The same image has the whole of Silverlight, the phone's .NET and XNA (`AGCore`,
 ## The processor
 
 - **TEB**: Windows keeps it in `TPIDRURW`. Linux leaves that register to programs and keeps it per thread; the C library has
-  `TPIDRURO`. Both live side by side with nothing rewritten.
+  `TPIDRURO`. Both live side by side with nothing rewritten. Kernels before 3.11 or so lose `TPIDRURW` (the first phone with one: a BlackBerry DTEK50);
+  there every read of it is led to a few instructions behind the image (pe.cpp, patchTeb), and in images over 16 MB by way of memory below 64 KB.
 - **Calls** go over to the host's stack in cpu_arm.S; no floating-point value crosses, so Android's softfp and Windows'
   hard-float never meet.
 - **Memory**: the guest's is below 2 GB, as on the phone. Shared data is at 0x7FFE0000.
@@ -51,6 +52,9 @@ The same image has the whole of Silverlight, the phone's .NET and XNA (`AGCore`,
 - One Android package per Windows family: `app.vindu.a.<name>.p<publisher id>`, its own icon, name (from `resources.pri`, in the
   app's languages), permissions (from its capabilities) and links (from its protocols).
 - The app's files are stored unpacked and page-aligned, and are read where they are (`--zip`, archive.cpp).
+- **Where room is short** they stay packed in the APK (`Options.packed`), and so do Windows' files in Vindu's own (`Files.packed`: below 1400 MB free).
+  What is opened is unpacked then (archive.cpp) and kept in the app's cache for the next start as long as Android does not call the disk low; what is
+  beyond that has no name and goes when it is closed. Nothing else differs: one app, Khoilegram, needs 276 MB of it and starts in 13 s instead of 7.
 - The code in it is a stub that takes the runtime from the installed Vindu, so an update of Vindu is one for every app.
 - The key is made on the phone and kept in Vindu's files. **An app can be updated only by the same key**: it has to be part of
   any backup or move to another phone.
@@ -70,6 +74,9 @@ what it writes goes to its private folder. In the tests `tools/host.py` has the 
   button, keyboard pane, tiles, background tasks. `package.cpp` puts them where Windows looks for a class.
 - Letters come to a text box as WM_CHAR, other keys through CoreWindow's KeyDown. On a phone the shell's text service does both; two patches in memory
   (pe.cpp) make XAML take the way that it has for a desktop.
+- XAML learns of the keyboard by an interface that no header has (`IXamlPane` in inputpane.cpp) and brings the text box out from under it.
+- Resources of a framework package (Microsoft.UI.Xaml) are found with the help of StateRepository, a service; packages.cpp answers in its place out of
+  the app's own list, and `package.cpp` writes the folders of the frameworks into the registry.
 - The package's identity is a container in the section that Windows itself reads (DEPG, RESP); its settings are app hives (registry.cpp).
 
 ## The compositor
@@ -81,13 +88,15 @@ dcomp.cpp reads the commands that dcomp.dll writes for win32kbase, compose.cpp d
 | 0x1F, 0x20 | a visual, one with a brush. 0..2 offset, 0x15, 0x16 size, 0x17 opacity, 3 transform, 6 clip, 0x19 the offset as a vector |
 | 0x52, 0x54, 0x56, 0x57, 0x58 | brushes: color, surface, mask, linear gradient (its colors are a row of a texture), nine grid (frames) |
 | 0x45 | what a finger moves: DirectManipulation's channel writes it, the app's has it by a handle that SHARE gives |
-| 0x6F | an expression: a program for a stack, in a shared section (0x64). 0..8 a constant, 9 a value asked for, 0xC to 0x10 minus, + - * /, 0x3E, 0x3F a vector, 0x45 a 4x4 of a 3x2, 0x47 scale, 0x49, 0x4B translation, 0x4C a turn about an axis, 0x4E parts of a vector |
+| 0x6F | an expression: a program for a stack, in a shared section (0x64). 0..8 a constant, 9 a value asked for, 0xC to 0x10 minus, + - * /, 0x23 sine, 0x25 cosine, 0x3E, 0x3F a vector, 0x44 a 3x2 of numbers, 0x45 a 4x4 of a 3x2, 0x47 scale, 0x49, 0x4B translation, 0x4C a turn about an axis, 0x4E parts of a vector |
 | 0x70 | keyframes, 0x30 bytes each: time, easing, value |
 | 0x5D | a curve of time: polynomials and "again from here" |
 | 0x77 | a set of properties, which the others read and write |
 
 XAML goes in step with the screen by NtDCompositionWaitForChannel; dcomp.dll frees the pictures that are not shown any more by NtDCompositionCurrentBatchId(1), and
 commits without end when it is told of none. A commit without anything new is answered at the next frame and not drawn. A frame is drawn in bands by several threads.
+
+What a channel sends is seen with its own commit and not before (`made`, `resources`): a channel may keep changes for long, and the others do not wait for it.
 
 "Above nobody" puts a child under all the others, "below nobody" over them.
 
@@ -148,7 +157,7 @@ On a phone: `adb shell setprop debug.vindu.log "--snaps"` gives the next apps th
 
 
 `tools/try.sh <package>` runs a package with a script of touches (`SCRIPT="26:tap:360,700 31:type:Hello 35:key:8 40:shot:last 41:end"`), `tools/tryall.sh`
-many of them and puts their pictures on one sheet. `--snaps` tells of every .NET exception and refused interface, `--at marks.txt` of every pass
+many of them and puts their pictures on one sheet. `PACKED=300` makes it a phone with little room. `--snaps` tells of every .NET exception and refused interface, `--at marks.txt` of every pass
 through a place in a DLL (`tools/path.py` makes marks for a whole function). `TALK=1 tools/build-guest.sh minuser` logs all messages.
 
 ## What comes next

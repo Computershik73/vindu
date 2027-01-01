@@ -245,6 +245,24 @@ u32 mapImage(const std::string& host, const wstr& nt, Image* o) {
             break;
         }
     }
+    static gva packageOf;
+    if (low == "vindurt.dll") packageOf = exportOf(base, "VinduPackageOf");
+    if (low == "mrmcorer.dll" && packageOf) {
+        // Where the resources of another package are, a framework's (Microsoft.UI.Xaml), it asks StateRepository, a service. Vindu's own answer
+        // (guest/vindurt/packages.cpp) takes the place of the function that asks: push.w; add.w; bl; sub sp; strd r1, r0, [sp, #0x4c]; ldr r1; mov r8, r3
+        u8 *from = G<u8>(base), *end = from + o->size;
+        static const u8 look[] = {0xCD, 0xE9, 0x13, 0x10};
+        bool done = false;
+        for (u8* p = from + 16; p + 10 <= end && (p = static_cast<u8*>(memmem(p, end - p, look, sizeof look))); p++) {
+            u8* f = p - 14;
+            if (p[5] != 0x49 || p[6] != 0x98 || p[7] != 0x46 || f[0] != 0x2D || f[1] != 0xE9 || (reinterpret_cast<uintptr_t>(f) & 3)) continue;
+            const u32 go[2] = {0xF000F8DF, packageOf | 1};  // ldr.w pc, [pc, #0]
+            memcpy(f, go, sizeof go);
+            done = true;
+            break;
+        }
+        if (!done) logf("vindu: this MrmCoreR.dll is not known");
+    }
     if (g_snaps && low == "kernelbase.dll" && (g_raise = exportOf(base, "RaiseException") & ~1u)) {
         Marking hold;
         g_says = exportOf(base, "OutputDebugStringA") & ~1u;
@@ -284,6 +302,41 @@ static void branch(gva at, gva to) {  // B.W, 16 MB either way
     p[1] = 0x9000 | j1 << 13 | j2 << 11 | (d >> 1 & 0x7FF);
 }
 
+// Code of a very big library (Telegram's is 43 MB) is too far from what stands behind it. But the register is about to change anyway, so it can take
+// a short address first: "movw rX, #stub; bx rX" has the place of the read and of the load that follows it, and its stubs are below 64 KB,
+// where Android lets a program have memory from 32 KB on and Windows has none. False: there is no room, or something else follows.
+static bool shortWay(gva p) {
+    static gva at, end;
+    if (!end) {
+        void* m = mmap(reinterpret_cast<void*>(0x8000), 0x8000, PROT_READ | PROT_WRITE | PROT_EXEC, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+        if (m == reinterpret_cast<void*>(0x8000)) at = 0x8000, end = 0x10000;
+        else {
+            if (m != MAP_FAILED) munmap(m, 0x8000);
+            at = end = 1;
+        }
+    }
+    u16* c = G<u16>(p);
+    u32 r = c[1] >> 12;
+    if (at + 20 > end || (c[2] & 0xF800) != 0x6800 || (c[2] >> 3 & 7) != r) return false;  // ldr rY, [rX, #n]
+    u16* o = G<u16>(at);
+    o[0] = 0xEE1D;  // as below
+    o[1] = r << 12 | 0x0F70;
+    o[2] = 0xF8D0 | r;
+    o[3] = r << 12 | TEB_SLOT * 4;
+    o[4] = c[2];
+    o[5] = 0xBF00;  // nop
+    o[6] = 0xF8DF;  // ldr.w pc, [pc, #0]
+    o[7] = 0xF000;
+    *G<u32>(at + 16) = (p + 6) | 1;
+    __builtin___clear_cache(G<char>(at), G<char>(at + 20));
+    u32 to = at | 1;
+    c[0] = 0xF240 | (to >> 11 & 1) << 10 | to >> 12;  // movw rX, #to
+    c[1] = (to >> 8 & 7) << 12 | r << 8 | (to & 0xFF);
+    c[2] = 0x4700 | r << 3;  // bx rX
+    at += 20;
+    return true;
+}
+
 // Every "mrc p15, 0, rX, c13, c0, 2" of the image's code goes to three instructions of its own behind the image: the C
 // library's thread block, the TEB out of it, and back. Windows' compilers never put it into an IT block.
 void patchTeb(gva image, u32 size, gva room, u32 roomSize) {
@@ -292,18 +345,20 @@ void patchTeb(gva image, u32 size, gva room, u32 roomSize) {
     if (!headers(G<u8>(image), size, &fh, &oh)) return;
     const SectionHeader* sh = reinterpret_cast<const SectionHeader*>(reinterpret_cast<const u8*>(oh) + fh->optSize);
     gva at = room;
-    int n = 0, left = 0;
+    int n = 0, far = 0, left = 0;
     for (int i = 0; i < fh->sections; i++) {
         if (!(sh[i].flags & 0x20000000)) continue;
         gva from = image + sh[i].rva, to = from + std::min(sh[i].vsize, sh[i].rawSize);
         for (gva p = from; p + 4 <= to; p += 2) {
             u16* c = G<u16>(p);
             if (c[0] != 0xEE1D || (c[1] & 0x0FFF) != 0x0F50 || c[1] >> 12 == 15) continue;
+            u32 r = c[1] >> 12;
             if (at + 12 > room + roomSize || at - p >= 0xFFFFF0) {
-                left++;
+                if (shortWay(p)) far++;
+                else c[0] = 0xF7F0, c[1] = 0xA7E0 | r, left++;  // udf.w #0x7e0 + r: the handler of signals reads it (exceptions.cpp)
+                p += 2;
                 continue;
             }
-            u32 r = c[1] >> 12;
             u16* o = G<u16>(at);
             o[0] = 0xEE1D;  // mrc p15, 0, rX, c13, c0, 3
             o[1] = r << 12 | 0x0F70;
@@ -316,8 +371,7 @@ void patchTeb(gva image, u32 size, gva room, u32 roomSize) {
             p += 2;
         }
     }
-    if (g_trace) logf("vindu: %d reads of the TEB redirected", n);
-    if (left) logf("vindu: %d reads of the TEB could not be redirected", left);
+    if (g_trace || far || left) logf("vindu: %d reads of the TEB redirected, %d by the short way, %d left to a signal", n, far, left);
 }
 
 template <class F>

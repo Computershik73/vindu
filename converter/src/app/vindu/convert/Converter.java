@@ -26,6 +26,8 @@ public final class Converter {
     public static final class Options {
         /** The kind of process that Android makes for the app: the phone's own first one. The Windows program in it is another process. */
         public String abi = "armeabi-v7a";
+        /** Leaves the app's files packed: the APK is smaller, and the first start of the app longer. */
+        public boolean packed;
         public String language = "en";
         public byte[] stubDex, stubLibrary;
         public Painter painter;
@@ -124,9 +126,9 @@ public final class Converter {
             if (o.stubDex != null) w.add("classes.dex", o.stubDex, true);
             if (o.stubLibrary != null) w.add("lib/" + o.abi + "/libvindustub.so", o.stubLibrary, true);
             w.add("assets/vindu.properties", properties(p, o), true);
-            done = copy(w, "assets/app/", p, done, total, o.progress);
+            done = copy(w, "assets/app/", p, done, total, o);
             for (Map.Entry<String, AppxPackage> q : p.resources.entrySet())
-                done = copy(w, "assets/res/" + q.getKey() + "/", q.getValue(), done, total, o.progress);
+                done = copy(w, "assets/res/" + q.getKey() + "/", q.getValue(), done, total, o);
             w.finish(ApkSigner.open(keyStore));
             whole = true;
         } finally {
@@ -136,14 +138,16 @@ public final class Converter {
         return r;
     }
 
-    private static long copy(ApkWriter w, String prefix, AppxPackage p, long done, long total, Progress progress) throws IOException {
+    private static long copy(ApkWriter w, String prefix, AppxPackage p, long done, long total, Options o) throws IOException {
         for (Map.Entry<String, Zip.Entry> f : p.files.entrySet()) {
             Zip.Entry e = f.getValue();
-            try (InputStream in = p.stream(e)) {
-                w.store(prefix + f.getKey(), in, e.size, e.crc);
+            boolean packed = o.packed && e.method == 8 && e.packed < e.size;
+            try (InputStream in = packed ? p.raw(e) : p.stream(e)) {
+                if (packed) w.pack(prefix + f.getKey(), in, e.packed, e.size, e.crc);
+                else w.store(prefix + f.getKey(), in, e.size, e.crc);
             }
             done += e.size;
-            if (progress != null) progress.at(done, total);
+            if (o.progress != null) o.progress.at(done, total);
         }
         return done;
     }

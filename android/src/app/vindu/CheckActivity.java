@@ -85,7 +85,11 @@ public final class CheckActivity extends Activity {
         }
         say("== " + name + "\n");
         long t = System.nanoTime();
-        process = new ProcessBuilder(getApplicationInfo().nativeLibraryDir + "/libvindurun.so", "--root", root.getPath(), "--zip", Files.system(this).getPath(), "", "", "C:\\Test\\" + name)
+        String image = Files.system(this).getPath();
+        if (Files.packed(this)) try (android.content.res.AssetFileDescriptor d = Files.lend(this)) {
+            image = "part:" + d.getStartOffset() + "," + d.getLength() + ":" + getApplicationInfo().sourceDir;
+        }
+        process = new ProcessBuilder(getApplicationInfo().nativeLibraryDir + "/libvindurun.so", "--root", root.getPath(), "--zip", image, "", "", "C:\\Test\\" + name)
                 .redirectErrorStream(true).start();
         process.getOutputStream().close();
         BufferedReader r = new BufferedReader(new InputStreamReader(process.getInputStream(), "UTF-8"));

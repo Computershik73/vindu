@@ -59,6 +59,11 @@ final class ApkWriter implements Closeable {
         entry(name, in, size, size, crc, 0, size >= 4096 ? 4096 : 4, null);
     }
 
+    /** Packed as the package has it already: for phones without much room. The runtime unpacks it when it is first needed. */
+    void pack(String name, InputStream raw, long packed, long size, long crc) throws IOException {
+        entry(name, raw, packed, size, crc, 8, 1, null);
+    }
+
     private void entry(String name, InputStream in, long packed, long size, long crc, int method, int align, byte[] whole) throws IOException {
         if (digests.containsKey(name)) return;
         if (at + size + directory.size() > 0xFFFFFFFFL - (1 << 24)) throw new IOException("the app is larger than an APK can be (4 GB)");
@@ -77,17 +82,30 @@ final class ApkWriter implements Closeable {
         MessageDigest d = sha256();
         if (whole != null) d.update(whole);
         CRC32 check = new CRC32();
+        java.util.zip.Inflater unpack = whole == null && method == 8 ? new java.util.zip.Inflater(true) : null;
+        byte[] plain = unpack == null ? null : new byte[1 << 16];
         long left = packed;
         while (left > 0) {
             int got = in.read(buf, 0, (int) Math.min(buf.length, left));
             if (got < 0) throw new IOException(name + " is shorter than the package says");
             write(buf, got);
-            if (whole == null) {
+            if (whole == null && unpack == null) {
                 d.update(buf, 0, got);
                 check.update(buf, 0, got);
+            } else if (whole == null) {
+                unpack.setInput(buf, 0, got);
+                try {
+                    for (int n1; (n1 = unpack.inflate(plain)) > 0; ) {
+                        d.update(plain, 0, n1);
+                        check.update(plain, 0, n1);
+                    }
+                } catch (java.util.zip.DataFormatException x) {
+                    throw new IOException(name + " is damaged in the package");
+                }
             }
             left -= got;
         }
+        if (unpack != null) unpack.end();
         if (whole == null && check.getValue() != (crc & 0xFFFFFFFFL)) throw new IOException(name + " is damaged in the package");
         digests.put(name, d.digest());
         directory.u32(0x02014B50).u16(20).u16(20).u16(0x800).u16(method).u16(0).u16(0x5421).u32((int) crc).u32((int) packed)

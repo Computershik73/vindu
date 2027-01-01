@@ -2,6 +2,7 @@
 
 "qemu" is the Android build of the core (armeabi-v7a, bionic) under qemu-arm in WSL, shown and touched by `tools/host.py` in the place of
 Android's activity. "phone" is a Sharp A301SH (Snapdragon 8 Gen 2, Android 16), since 2026-12-30: the first one that Windows apps have run on.
+An old phone, since 2027-01-01: a BlackBerry DTEK50 (Snapdragon 617, Android 6.0.1, Linux 3.10, 9.5 GB for everything).
 
 ## On the phone, 2026-12-30, Vindu 0.0.10
 
@@ -17,7 +18,22 @@ Android's activity. "phone" is a Sharp A301SH (Snapdragon 8 Gen 2, Android 16), 
 | Passwords sealed by the real key store, over a restart and an update | `vault1` to `vault3` as an app: 15, 16, 32 |
 | Sound | OpenSL ES played for TicTacToe's click (dumpsys audio); nobody has listened to it |
 
-Not tried: turning the phone, a physical keyboard (`adb shell input text` lost every second letter), other phones.
+Not tried: turning the phone, a physical keyboard (`adb shell input text` lost every second letter).
+
+## On the old phone, 2027-01-01, Vindu 0.0.11
+
+| What | Seen |
+|---|---|
+| Khoilegram 2027.1.4.5 (Unigram for W10M with TDLib, Win2D, Microsoft.UI.Xaml 2.4) | its page for the phone number, drawn; the keyboard comes |
+| The first picture after the start | 13 to 17 s with the files packed (Cortex-A53), 7 s when all of them were kept unpacked |
+| Room | Vindu 190 MB, Khoilegram 62 MB; what is unpacked is kept only above Android's limit of 500 MB free |
+| The kernel loses TPIDRURW | all 175 + 62 places of Khoilegram's two big DLLs go by the short way |
+
+Installed by adb, the app converted on a PC (`Cli -packed`): the phone does not let Vindu install, "Unknown sources" is off. So the app's key is the PC's.
+
+The same app in qemu: typing (the country follows the number), the list of countries, the page moves up for the keyboard and back, proxies can be added.
+TDLib talks: through a SOCKS5 server on the PC it asked for 149.154.175.50:443 and sent its 152 bytes. Telegram itself was not reached: the network here
+closes its addresses, for Windows without Vindu too. Nobody has signed in.
 
 ## Everything else
 

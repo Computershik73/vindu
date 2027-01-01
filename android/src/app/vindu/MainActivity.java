@@ -133,7 +133,7 @@ public final class MainActivity extends Activity {
     private void askSystem() {
         boolean ready = Files.systemReady(this);
         new AlertDialog.Builder(this).setTitle(R.string.system)
-                .setMessage(ready ? getString(R.string.system_ready, Files.system(this).length() / 1000000) : getString(R.string.system_missing))
+                .setMessage(ready ? getString(R.string.system_ready, Files.systemSize(this) / 1000000) : getString(R.string.system_missing))
                 .setPositiveButton(R.string.choose, new android.content.DialogInterface.OnClickListener() {
                     @Override public void onClick(android.content.DialogInterface d, int w) { pick(PICK_SYSTEM); }
                 }).setNegativeButton(R.string.cancel, null).show();
@@ -306,6 +306,7 @@ public final class MainActivity extends Activity {
                     o.abi = abi();
                     o.language = Locale.getDefault().toString().replace('_', '-');
                     o.painter = new AndroidPainter();
+                    o.packed = dir.getUsableSpace() < (600L << 20) + 6 * in.length();
                     o.stubDex = asset("stub/classes.dex");
                     o.stubLibrary = asset("stub/" + o.abi + ".so");
                     o.progress = new Converter.Progress() {

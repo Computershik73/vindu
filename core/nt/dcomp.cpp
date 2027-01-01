@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <map>
+#include <set>
 #include <unistd.h>
 
 #include "compose.h"
@@ -65,12 +66,15 @@ struct Resource {
 struct Channel : ::Obj {
     gva buffer = 0;
     u32 size = 0, batch = 1, seen = 0, done = 0;  // the number of the next commit; of the last one that the frame at work has; of the last one on the screen
-    std::map<u32, Resource> resources;
+    std::map<u32, Resource> resources;  // as they were committed: what is drawn
+    std::map<u32, Resource> made;       // as they will be with the next commit. A channel may take its time for it, and the others do not wait
+    std::set<u32> changed;              // in made since the last commit
     Event* completed = nullptr;
     Thread* waiter = nullptr;               // in NtDCompositionWaitForChannel
-    bool open = false, committed = false;  // open: changed since the last commit; committed: not drawn yet
+    bool open = false, committed = false;  // open: something came since the last commit; committed: not drawn yet
     Channel() : Obj(OT::Channel) {}
     ~Channel() override { if (completed) unref(completed); }
+    Resource& change(u32 id) { changed.insert(id); return made[id]; }
 };
 Channel* channel(u32 h) { return as<Channel>(h, OT::Channel); }
 
@@ -135,14 +139,14 @@ u32 process(Channel* ch, const u8* p, u32 left, bool nested, u32* count) {
         tell(c, n);
         switch (c[0]) {
         case CREATE: {
-            Resource& r = ch->resources[c[1]];
+            Resource& r = ch->change(c[1]);
             r = Resource();
             r.type = c[2];
             r.born = now100ns();
             break;
         }
         case SHARE: {  // resource, *handle, access
-            Resource& r = ch->resources[c[1]];
+            Resource& r = ch->change(c[1]);
             if (!r.shared) r.shared = new Shared(Shared::Movement);
             moveShared(&r);
             ref(r.shared);
@@ -150,64 +154,63 @@ u32 process(Channel* ch, const u8* p, u32 left, bool nested, u32* count) {
             break;
         }
         case OPEN_SHARED: {
-            Resource& r = ch->resources[c[1]];
+            Resource& r = ch->change(c[1]);
             r.type = c[4];
             if (Shared* s = as<Shared>(c[2], OT::Surface)) r.shared = s, ref(s);
             else logf("vindu: composition: no shared object %x for resource %u of type %x", c[2], c[1], c[4]);
             break;
         }
-        case RELEASE: ch->resources.erase(c[1]); break;
+        case RELEASE: ch->change(c[1]), ch->made.erase(c[1]); break;
         case ANIMATION_TIME: const_cast<u32*>(c)[4] = c[2], const_cast<u32*>(c)[5] = c[3]; break;
         case INTEGER: case HANDLE_: {
-            Value& v = ch->resources[c[1]].props[c[2]];
+            Value& v = ch->change(c[1]).props[c[2]];
             v = Value();
             v.kind = c[0] == INTEGER ? Value::Int : Value::Handle;
             memcpy(&v.i, c + 4, 8);
-            if (c[2] == 1 && v.i == 1) ch->resources[c[1]].started = now100ns();
+            if (c[2] == 1 && v.i == 1) ch->change(c[1]).started = now100ns();
             break;
         }
         case FLOAT: {
-            Value& v = ch->resources[c[1]].props[c[2]];
+            Value& v = ch->change(c[1]).props[c[2]];
             v = Value();
             v.kind = Value::Float;
             memcpy(&v.f, c + 3, 4);
             break;
         }
         case BUFFER: {
-            Value& v = ch->resources[c[1]].props[c[2]];
+            Value& v = ch->change(c[1]).props[c[2]];
             v = Value();
             v.kind = Value::Buffer;
             v.bytes.assign(p + 0x10, p + 0x10 + c[3]);
-            Resource& r = ch->resources[c[1]];
+            Resource& r = ch->change(c[1]);
             if (r.type == PROPERTIES) setValues(&r, c[2], c + 4, c[3] / 4);
-            moveShared(&r);
             break;
         }
         case REFERENCE: case ANIMATION: {
-            Value& v = ch->resources[c[1]].props[c[2]];
+            Value& v = ch->change(c[1]).props[c[2]];
             v = Value();
             v.kind = c[0] == REFERENCE ? Value::Ref : Value::Anim;
             v.i = c[3];
             break;
         }
         case REFERENCES: {
-            Value& v = ch->resources[c[1]].props[c[2]];
+            Value& v = ch->change(c[1]).props[c[2]];
             v = Value();
             v.kind = Value::Refs;
             v.refs.assign(c + 4, c + 4 + c[3]);
             break;
         }
         case ADD_CHILD: {  // parent, child, whether above, next to whom
-            auto& k = ch->resources[c[1]].children;
+            auto& k = ch->change(c[1]).children;
             auto at = std::find(k.begin(), k.end(), c[4]);
             if (at == k.end()) at = c[3] ? k.begin() : k.end();  // above nobody is under them all, and the other way round
             else if (c[3]) ++at;
             k.insert(at, c[2]);
-            ch->resources[c[2]].parent = c[1];
+            ch->change(c[2]).parent = c[1];
             break;
         }
         case REMOVE_CHILD: {
-            auto& k = ch->resources[c[1]].children;
+            auto& k = ch->change(c[1]).children;
             if (c[2]) k.erase(std::remove(k.begin(), k.end(), c[2]), k.end());
             else k.clear();
             break;
@@ -216,6 +219,14 @@ u32 process(Channel* ch, const u8* p, u32 left, bool nested, u32* count) {
         p += n, left -= n;
     }
     return left ? ST_INVALID_PARAMETER : ST_OK;
+}
+void commit(Channel* ch) {  // from now on it is to be seen
+    for (u32 id : ch->changed) {
+        auto it = ch->made.find(id);
+        if (it == ch->made.end()) ch->resources.erase(id);
+        else moveShared(&(ch->resources[id] = it->second));
+    }
+    ch->changed.clear();
 }
 
 // ---- a frame of what was committed ----
@@ -405,6 +416,12 @@ struct Reckoner {
                 Num b = pop(), a = pop();
                 if (!a.type || !b.type) return {};
                 o = both(op, a, b);
+            } else if (op == 0x23 || op == 0x25) {
+                o = pop();
+                o.v[0] = op == 0x23 ? sinf(o.v[0]) : cosf(o.v[0]);
+            } else if (op == 0x44) {  // a 3x2 of six numbers
+                o.type = MATRIX32;
+                for (u32 k = 6; k--;) o.v[k] = pop().v[0];
             } else if (op == 0x3E || op == 0x3F) {  // a vector of numbers
                 u32 k = op - 0x3E + 2;
                 o.type = k == 2 ? VECTOR2 : VECTOR3;
@@ -427,9 +444,9 @@ struct Reckoner {
                 Num a = pop();
                 o.type = MATRIX44;
                 o.v[0] = o.v[5] = o.v[10] = o.v[15] = 1, o.v[12] = a.v[0], o.v[13] = a.v[1], o.v[14] = a.v[2];
-            } else if (op == 0x4E && i + 2 <= n && w[i + 1] >= 1 && w[i + 1] <= 4 && i + 2 + w[i + 1] <= n) {  // some parts of a value
-                Num a = pop();
-                u32 k = w[i + 1];
+            } else if (op == 0x4E && i + 2 <= n && (w[i + 1] & 0xFF) >= 1 && (w[i + 1] & 0xFF) <= 4 && i + 2 + (w[i + 1] & 0xFF) <= n) {
+                Num a = pop();                // some parts of a value: how many and which, each in the first byte of its word, with anything in the others
+                u32 k = w[i + 1] & 0xFF;
                 static const u32 types[] = {SCALAR, VECTOR2, VECTOR3, VECTOR4};
                 o.type = types[k - 1];
                 for (u32 j = 0; j < k; j++) o.v[j] = a.v[w[i + 2 + j] & 15];
@@ -716,8 +733,7 @@ void* composer(void*) {
         u64 mark;
         {
             Lock l;
-            auto open = [] { for (Channel* c : g_channels) if (c->open) return true; return false; };
-            while (g_host.away || !(g_dirty || g_beat || moving) || open()) {
+            while (g_host.away || !(g_dirty || g_beat || moving)) {
                 if (g_host.away) seen(), drawn();
                 pthread_cond_wait(&g_news, &g_lock);
             }
@@ -823,6 +839,7 @@ SYS(NtDCompositionCommitChannel) {  // channel, *batch, *whether anything change
     c->committed = true;
     if (c->open || graphicsMark() != g_mark) g_dirty = true; else g_beat = true;
     c->open = false;
+    commit(c);
     g_mark = graphicsMark();
     if (!g_running) {
         g_running = true;
@@ -859,15 +876,17 @@ SYS(NtUserDestroyDCompositionHwndTarget) { return 1; }
 SYS(NtDCompositionCreateAndBindSharedSection) {  // channel, resource (0x64), size, *section: values that both sides read, a scroller's for one
     Lock l;
     Channel* c = channel(a[0]);
-    if (!c || !c->resources.count(a[1])) return ST_INVALID_PARAMETER;
+    if (!c || !c->made.count(a[1])) return ST_INVALID_PARAMETER;
     Section* s = new Section;
     s->prot = PG_RW;
     if (!plainSection(s, a[2])) { unref(s); return ST_NO_MEMORY; }
-    Resource& r = c->resources[a[1]];
+    Resource& r = c->change(a[1]);
     if (r.memory) munmap(r.memory, r.memorySize);
     r.memorySize = s->size;
     r.memory = static_cast<u8*>(mmap(nullptr, s->size, PROT_READ | PROT_WRITE, MAP_SHARED, s->fd, 0));
     if (r.memory == MAP_FAILED) r.memory = nullptr;
+    auto old = c->resources.find(a[1]);
+    if (old != c->resources.end()) old->second.memory = r.memory, old->second.memorySize = r.memorySize;
     *G<u32>(a[3]) = addHandle(s);
     return ST_OK;
 }
@@ -888,7 +907,7 @@ SYS(NtDCompositionSynchronize) { return ST_OK; }
 SYS(NtDCompositionSetChannelCallbackId) { return ST_OK; }
 SYS(NtDCompositionReleaseAllResources) {
     Lock l;
-    if (Channel* c = channel(a[0])) c->resources.clear();
+    if (Channel* c = channel(a[0])) c->resources.clear(), c->made.clear(), c->changed.clear();
     return ST_OK;
 }
 SYS(NtDCompositionGetDeletedResources) {  // channel, tags, room, *how many

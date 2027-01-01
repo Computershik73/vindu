@@ -20,6 +20,40 @@ static WF::Rect covered() {
     return r;
 }
 
+// What XAML itself listens to, to bring the text box that is written into out from under the keyboard. No header has it; read in Windows.UI.Xaml.dll:
+// its event comes after the app's own of IInputPane, and says whether it is still to be done: the app may have done it.
+struct IXamlPaneArgs : IInspectable {
+    virtual HRESULT STDMETHODCALLTYPE get_Visible(boolean *v) = 0;
+    virtual HRESULT STDMETHODCALLTYPE get_Wanted(boolean *v) = 0;
+    virtual HRESULT STDMETHODCALLTYPE get_Rect(WF::Rect *r) = 0;
+};
+struct IXamlPaneHandler : IUnknown { virtual HRESULT STDMETHODCALLTYPE Invoke(IUnknown *pane, IXamlPaneArgs *a) = 0; };
+MIDL_INTERFACE("5a53155f-192d-4286-be70-e8869e80ea62") IXamlPane : IUnknown {
+    virtual HRESULT STDMETHODCALLTYPE Method3(void *) = 0;
+    virtual HRESULT STDMETHODCALLTYPE Method4(void *) = 0;
+    virtual HRESULT STDMETHODCALLTYPE add_Changed(IXamlPaneHandler *h, EventRegistrationToken *t) = 0;
+    virtual HRESULT STDMETHODCALLTYPE remove_Changed(EventRegistrationToken t) = 0;
+    virtual HRESULT STDMETHODCALLTYPE get_Kind(INT32 *kind) = 0;  // 0: the ordinary one; with another XAML does not move its page
+};
+class XamlPaneArgs final : public IXamlPaneArgs {
+    LONG refs = 1;
+    boolean visible, wanted;
+    WF::Rect rect;
+public:
+    XamlPaneArgs(bool v, bool w, const WF::Rect &r) : visible(v), wanted(w), rect(r) {}
+    INSPECTABLE(L"Windows.UI.ViewManagement.InputPaneVisibilityEventArgs")
+    STDMETHODIMP QueryInterface(REFIID i, void **o) override {
+        *o = nullptr;
+        if (i != __uuidof(IInspectable) && i != __uuidof(IUnknown) && i != __uuidof(IAgileObject)) return refuse("XamlPaneArgs", i);
+        *o = this;
+        AddRef();
+        return S_OK;
+    }
+    STDMETHODIMP get_Visible(boolean *v) override { *v = visible; return S_OK; }
+    STDMETHODIMP get_Wanted(boolean *v) override { *v = wanted; return S_OK; }
+    STDMETHODIMP get_Rect(WF::Rect *r) override { *r = rect; return S_OK; }
+};
+
 class PaneArgs final : public UV::IInputPaneVisibilityEventArgs {
     LONG refs = 1;
     WF::Rect rect;
@@ -39,8 +73,9 @@ public:
     STDMETHODIMP get_EnsuredFocusedElementInView(boolean *v) override { *v = ensured; return S_OK; }
 };
 
-class InputPane final : public UV::IInputPane, public UV::IInputPane2, public UV::IInputPaneControl {
+class InputPane final : public UV::IInputPane, public UV::IInputPane2, public UV::IInputPaneControl, public IXamlPane {
     LONG refs = 1;
+    IXamlPaneHandler *xaml = nullptr;  // (a window has one)
     struct { PaneHandler *h; LONGLONG token; bool showing; } handlers[32] = {};
     LONGLONG tokens = 0;
     SRWLOCK lock = SRWLOCK_INIT;
@@ -73,6 +108,7 @@ public:
         *o = nullptr;
         if (i == __uuidof(UV::IInputPane2)) *o = static_cast<UV::IInputPane2 *>(this);
         else if (i == __uuidof(UV::IInputPaneControl)) *o = static_cast<UV::IInputPaneControl *>(this);
+        else if (i == __uuidof(IXamlPane)) *o = static_cast<IXamlPane *>(this);
         else if (i == __uuidof(UV::IInputPane) || i == __uuidof(IInspectable) || i == __uuidof(IUnknown) || i == __uuidof(IAgileObject)) *o = static_cast<UV::IInputPane *>(this);
         else return refuse("InputPane", i);
         AddRef();
@@ -88,7 +124,26 @@ public:
     STDMETHODIMP get_Visible(boolean *v) override { *v = g_covered > 0; return S_OK; }
     STDMETHODIMP put_Visible(boolean v) override { NtVinduTell(5, v != 0, 0); return S_OK; }
 
+    STDMETHODIMP Method3(void *) override { vlog("vindurt: InputPane for XAML, method 3"); return E_NOTIMPL; }
+    STDMETHODIMP Method4(void *) override { vlog("vindurt: InputPane for XAML, method 4"); return E_NOTIMPL; }
+    STDMETHODIMP add_Changed(IXamlPaneHandler *h, EventRegistrationToken *t) override {
+        if (!h) return E_INVALIDARG;
+        h->AddRef();
+        IXamlPaneHandler *old = xaml;
+        xaml = h, t->value = ++tokens;
+        if (old) old->Release();
+        return S_OK;
+    }
+    STDMETHODIMP remove_Changed(EventRegistrationToken) override {
+        IXamlPaneHandler *old = xaml;
+        xaml = nullptr;
+        if (old) old->Release();
+        return S_OK;
+    }
+    STDMETHODIMP get_Kind(INT32 *kind) override { *kind = 0; return S_OK; }
+
     void changed(bool shown) {
+        vlog("vindurt: the keyboard covers %d points", static_cast<int>(g_covered));
         PaneArgs *a = new PaneArgs(covered());
         for (int i = 0; i < ARRAYSIZE(handlers); i++) {
             PaneHandler *h = nullptr;
@@ -97,7 +152,16 @@ public:
             ReleaseSRWLockShared(&lock);
             if (h) h->Invoke(this, a), h->Release();
         }
+        boolean ensured = false;
+        a->get_EnsuredFocusedElementInView(&ensured);
         a->Release();
+        if (IXamlPaneHandler *h = xaml) {
+            XamlPaneArgs *x = new XamlPaneArgs(shown, !ensured, covered());
+            h->AddRef();
+            h->Invoke(static_cast<IXamlPane *>(this), x);
+            h->Release();
+            x->Release();
+        }
     }
 };
 static InputPane *g_pane;  // one view, one pane

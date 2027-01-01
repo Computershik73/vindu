@@ -19,7 +19,8 @@ CABS = ("microsoft.mobilecore.prod.mainos.cbs_", "microsoft.mainos.production.cb
         "microsoft.ms_standard_feature_1.mainos.cbs_", "microsoft.mainos.production_lang_en-us.cbs_")
 BASE = ["ntdll.dll", "kernelbase.dll", "kernel32legacy.dll", "apisetschema.dll", "locale.nls", "l_intl.nls", "c_1252.nls",
         "c_437.nls", "c_1251.nls", "c_866.nls", "sortdefault.nls", "normnfc.nls", "normnfd.nls", "normnfkc.nls", "normnfkd.nls",
-        "normidna.nls", "ucrtbase.dll", "msvcrt.dll"]
+        "normidna.nls", "ucrtbase.dll", "msvcrt.dll",
+        "winnlsres.dll"]  # the names of the countries and languages (nobody imports it)
 
 
 def listing(cab):

@@ -2,18 +2,18 @@ package app.vindu;
 
 import android.content.ContentProvider;
 import android.content.ContentValues;
+import android.content.res.AssetFileDescriptor;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Binder;
-import android.os.ParcelFileDescriptor;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 
-/** Lends the image of the Windows system files, to be read only, to the apps that Vindu has made; there is one for all of them. */
+/** Lends the Windows system files, an image or the packed ones in Vindu's APK, to be read only, to the apps that Vindu has made; there is one for all of them. */
 public final class SystemProvider extends ContentProvider {
     @Override public boolean onCreate() { return true; }
 
-    @Override public ParcelFileDescriptor openFile(Uri uri, String mode) throws FileNotFoundException {
+    @Override public AssetFileDescriptor openAssetFile(Uri uri, String mode) throws FileNotFoundException {
         boolean ours = false;
         String[] who = getContext().getPackageManager().getPackagesForUid(Binder.getCallingUid());
         if (who != null) for (String p : who) ours |= p.startsWith("app.vindu.a.") || p.equals("app.vindu");
@@ -22,7 +22,7 @@ public final class SystemProvider extends ContentProvider {
         long id = Binder.clearCallingIdentity();
         try {
             if (!Files.unpackBundled(getContext())) throw new FileNotFoundException("no system files yet");
-            return ParcelFileDescriptor.open(Files.system(getContext()), ParcelFileDescriptor.MODE_READ_ONLY);
+            return Files.lend(getContext());
         } catch (FileNotFoundException e) {
             throw e;
         } catch (IOException e) {

@@ -13,7 +13,7 @@ import java.nio.file.Files;
 import javax.imageio.ImageIO;
 
 /**
- * The converter on a PC: java -jar vindu-convert.jar [-abi arm64-v8a] [-lang ru] [-stub folder] -o folder app.appx...
+ * The converter on a PC: java -jar vindu-convert.jar [-abi arm64-v8a] [-lang ru] [-packed] [-stub folder] -o folder app.appx...
  * -check: each APK is given to Google's apksig (apksigner.jar in the class path) and removed.
  */
 public final class Cli {
@@ -60,6 +60,7 @@ public final class Cli {
             if (a[i].equals("-o")) out = new File(a[++i]);
             else if (a[i].equals("-abi")) o.abi = a[++i];
             else if (a[i].equals("-check")) check = true;
+            else if (a[i].equals("-packed")) o.packed = true;
             else if (a[i].equals("-find")) {
                 long t = System.nanoTime();
                 PackageSearch s = new PackageSearch(java.util.Collections.singletonList(new File(a[++i])), 20000);

@@ -53,6 +53,7 @@ int main(int argc, char** argv) {
         if (!strcmp(argv[i], "--root") && i + 1 < argc) g_root = argv[++i];
         else if (!strcmp(argv[i], "--host") && i + 1 < argc) linkTo(atoi(argv[++i]));
         else if (!strcmp(argv[i], "--screen") && i + 1 < argc) sscanf(argv[++i], "%ux%u@%u", &g_host.width, &g_host.height, &g_host.dpi);  // 720x1280@192
+        else if (!strcmp(argv[i], "--packed") && i + 1 < argc) g_packed = argv[++i];
         else if (!strcmp(argv[i], "--zone") && i + 1 < argc) g_zone = argv[++i];
         else if (!strcmp(argv[i], "--zip") && i + 3 < argc) {  // <file, or fd:number> <folder in it, "assets/app/"> <folder of C:>
             if (!addArchive(argv[i + 1], argv[i + 2], argv[i + 3])) logf("vindu: %s cannot be read", argv[i + 1]);
@@ -84,6 +85,7 @@ int main(int argc, char** argv) {
         fprintf(stderr, "usage: vindu-run --root <folder that is C:> [-t|-tt] [-s call] [--package <full name>!<app>] 'C:\\path\\program.exe' [arguments]\n");
         return 2;
     }
+    if (g_packed.empty()) g_packed = g_root + "/../packed";
     s.exe = wide(argv[i++]);
     for (; i < argc; i++) s.args += (s.args.empty() ? u"" : u" ") + wide(argv[i]);
     if (g_dumpAfter) {

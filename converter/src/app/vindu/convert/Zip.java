@@ -111,10 +111,11 @@ final class Zip implements Closeable {
         return e.offset + 30 + (h.getShort(26) & 0xFFFF) + (h.getShort(28) & 0xFFFF);
     }
 
-    InputStream open(final Entry e) throws IOException {
+    /** An entry's bytes as they are in the package, packed or not. */
+    InputStream raw(final Entry e) throws IOException {
         final long from = data(e);
         if (from + e.packed > length) throw new IOException("The package is cut short.");
-        InputStream raw = new InputStream() {
+        return new InputStream() {
             long pos = from, left = e.packed;
             @Override public int read() throws IOException {
                 byte[] b = new byte[1];
@@ -132,6 +133,9 @@ final class Zip implements Closeable {
                 return n;
             }
         };
+    }
+    InputStream open(final Entry e) throws IOException {
+        InputStream raw = raw(e);
         if (e.method == 0) return raw;
         if (e.method != 8) throw new AppxPackage.Unusable(e.name + " is packed in a way that is not known here (" + e.method + ").");
         final Inflater inflater = new Inflater(true);

@@ -12,9 +12,9 @@
     <string name="not_installed">Не установлено: %1$s</string>
     <string name="failed">Не получилось: %1$s</string>
     <string name="allow_install">Android разрешает Vindu ставить приложения только с вашего согласия. Включите его для Vindu на следующем экране и добавьте приложение ещё раз.</string>
-    <string name="system_missing">Системных файлов Windows на телефоне пока нет. Выберите vindu-system.zip, сделанный на ПК из ваших пакетов Windows 10 Mobile (tools/make-root.py --zip).</string>
+    <string name="system_missing">Системных файлов Windows на телефоне пока нет. Выберите vindu-system.zip, сделанный на ПК из ваших пакетов Windows 10 Mobile (см. README).</string>
     <string name="system_ready">Системные файлы Windows на месте: %1$d МБ. Выбрать другой vindu-system.zip вместо них?</string>
-    <string name="system_bad">Это не vindu-system.zip для этой версии Vindu: в нём нет system.img.</string>
+    <string name="system_bad">Это не vindu-system.zip для этой версии Vindu.</string>
     <string name="system_done">Системные файлы Windows готовы.</string>
     <string name="system_unpacking">Распаковываю системные файлы Windows. Это делается один раз.</string>
     <string name="share">Отправить отчёт</string>
