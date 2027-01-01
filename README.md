@@ -23,6 +23,32 @@ Not there yet: pages of the web inside apps (WebView) and signing in through the
 | `tests/win/` | small programs for Windows on ARM that say whether the core is right |
 | `tools/` | building, running under qemu-arm, making the system folder, looking into Windows' DLLs |
 
+## Vindu and WinDroid
+
+[WinDroid](https://github.com/WindySha/WinDroid) has the same idea: Windows' own programs over an NT layer that lives in an Android app, without root and
+without a virtual machine. It brings up the whole of Windows 10 Mobile. Vindu leaves Windows out and brings **the app**.
+
+| | Vindu 0.0.11 | WinDroid 0.8.2 |
+|---|---|---|
+| **What you get** | Every Windows app becomes an Android app: its own icon, its own place among the recent apps, uninstalled like any other | One Android app with all of Windows in it; Windows apps are opened from its Start |
+| **From the icon to the app** | Nothing has to start first: 1.05 to 1.4 s to the first picture on a Snapdragon 8 Gen 2; 13 to 17 s for a big app on a phone of 2016 | Windows starts first; setting it up takes one to three minutes the first time |
+| **32-bit ARM apps** | Run as they are, on the phone's processor | Are translated; the same small app starts in 3.9 s, against 1.1 s when made for ARM64, and takes about three times the memory |
+| **Android** | 5 or later; seen on phones with 6 (Linux 3.10) and 16 | 9 or later, 8.1 with an APK built by yourself; 8.1 to 11 tried in virtual machines only |
+| **Room** | About 190 MB with Windows' files packed, 680 MB unpacked, and the apps | 4 to 5 GB free, of which Windows takes about 2.6 |
+| **Settings of Android** | None to change | *Disable child process restrictions* in the developer options, or fewer apps stay open |
+| **Apart from each other** | Every Windows app has an Android sandbox of its own, and only the permissions that it asks for | All Windows apps share the sandbox and the rights of one Android app |
+| **How many apps** | As many as the phone holds | 20 from outside the Store, about 8 of them free |
+
+What this way promises: Windows apps that live next to Android's own instead of in a second system; old and small phones; an app that ends takes nothing else with
+it; one update of Vindu is an update for every app. Windows Phone 8.1 and 7.x are to come on the same base.
+
+**Where WinDroid is ahead today:** ARM64 apps, and phones whose processor has no 32-bit ARM any more (Vindu does not run there; it would need a translator). Start,
+Edge and the rest of Windows itself, pages of the web inside apps, `.xap` packages, H.264 and AAC, camera, sensors and battery, and many more apps tried. Whoever wants
+Windows 10 Mobile itself on a phone wants WinDroid.
+
+As of 2027-01-01. Vindu's figures are from [docs/STATUS.md](docs/STATUS.md), WinDroid's from its README and
+[known issues](https://github.com/WindySha/WinDroid/blob/main/KNOWN-ISSUES.md); nobody has measured both on the same phone.
+
 ## Putting it on a phone
 
 Android 5 or later, on a processor that still runs 32-bit ARM.
